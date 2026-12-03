@@ -95,7 +95,7 @@ npm run build
 npm run start:http
 ```
 
-The log line `http listening` shows the endpoint, normally `http://127.0.0.1:8787/mcp`. `GET /health` returns `{"ok":true}` and does not require the bearer token.
+The log line `http listening` shows the endpoint, normally `http://127.0.0.1:8787/mcp`. `GET /healthz` (and `GET /health`) returns `{"ok":true}` and does not require the bearer token.
 
 Stdio (the assistant starts the process itself):
 
@@ -126,6 +126,24 @@ docker compose --profile postgres up -d
 ```
 
 Then set `DATABASE_URL=postgres://discord:discord@postgres:5432/discord` and recreate `discord-mcp`. The default database is a SQLite file in the `discord-mcp-data` volume at `/data/discord-mcp.db`.
+
+### Coolify
+
+Create a service from the GitHub repository and use the Dockerfile build pack. Leave auto-replies off: do not set `AUTO_REPLY_ENABLED`, or set it to `false`. The image default is `false`.
+
+| Setting | Value |
+| --- | --- |
+| Build | Dockerfile in the repository root |
+| Port | `8787` (container listens on `8787`; map the public port to it) |
+| Volume | Mount persistent storage at `/data` so the SQLite file survives redeploys |
+| Health check | `GET /healthz` (also `GET /health`). No authentication. HTTP 200 means the process is up |
+| `DISCORD_BOT_TOKEN` | Required. Bot token from the Discord developer portal |
+| `MCP_AUTH_TOKEN` | Required. Long random string, at least 16 characters. Clients send it as `Authorization: Bearer …` |
+| `DATABASE_URL` | Optional. Leave unset to use SQLite at `file:/data/discord-mcp.db`. Set `postgres://…` only if you attach Postgres |
+| `MCP_TRANSPORT` | Optional. The image sets `http` |
+| `AUTO_REPLY_ENABLED` | Optional. Leave unset. The default is `false`, and the bot will not auto-post |
+
+The Dockerfile already sets `HOST=0.0.0.0`, `PORT=8787`, and `MCP_TRANSPORT=http`. After the first successful deploy, invite the bot with `get_invite_url` or `npm run invite`.
 
 A sample systemd unit is in `deploy/discord-mcp.service`. Put the built app in `/opt/discord-mcp`, point `EnvironmentFile` at a `.env` with `MCP_TRANSPORT=http`, and enable the unit.
 

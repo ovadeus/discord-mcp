@@ -52,7 +52,7 @@ async function handle(app: AppContext, token: string, req: IncomingMessage, res:
     res.end();
     return;
   }
-  if (req.method === "GET" && url.pathname === "/health") {
+  if (req.method === "GET" && (url.pathname === "/health" || url.pathname === "/healthz")) {
     const body = JSON.stringify({ ok: true, discord: app.discord.isReady() });
     res.writeHead(200, { "content-type": "application/json" });
     res.end(body);
@@ -60,7 +60,7 @@ async function handle(app: AppContext, token: string, req: IncomingMessage, res:
   }
   if (req.method === "GET" && url.pathname === "/") {
     res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
-    res.end("discord-mcp is running.\nMCP endpoint: POST /mcp\nHealth: GET /health\n");
+    res.end("discord-mcp is running.\nMCP endpoint: POST /mcp\nHealth: GET /healthz\n");
     return;
   }
   if (url.pathname !== "/mcp") {

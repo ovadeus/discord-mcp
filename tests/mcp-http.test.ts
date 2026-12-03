@@ -25,6 +25,9 @@ test("streamable HTTP lists tools and answers against the mock Discord client", 
   try {
     const health = await fetch(`http://127.0.0.1:${http.port}/health`);
     assert.equal(health.status, 200);
+    const healthz = await fetch(`http://127.0.0.1:${http.port}/healthz`);
+    assert.equal(healthz.status, 200);
+    assert.match(await healthz.text(), /"ok":true/);
     const denied = await fetch(http.url, {
       method: "POST",
       headers: { "content-type": "application/json" },
