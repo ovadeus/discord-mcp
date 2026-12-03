@@ -1,0 +1,50 @@
+# The Discord gateway has to stay connected. Leave this service running;
+# do not scale it past one replica with the same bot token.
+services:
+  discord-mcp:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    env_file:
+      - .env
+    environment:
+      MCP_TRANSPORT: http
+      HOST: 0.0.0.0
+      PORT: "8787"
+      DATABASE_URL: file:/data/discord-mcp.db
+    volumes:
+      - discord-mcp-data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Optional. Start with: docker compose --profile postgres up -d
+  # Then set DATABASE_URL=postgres://discord:discord@postgres:5432/discord
+  # on discord-mcp and recreate it. Do not point DATABASE_URL at Postgres
+  # until this service is up.
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: discord
+      POSTGRES_PASSWORD: discord
+      POSTGRES_DB: discord
+    volumes:
+      - discord-mcp-pg:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  discord-mcp-data:
+  discord-mcp-pg:

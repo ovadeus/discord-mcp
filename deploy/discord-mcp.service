@@ -1,0 +1,16 @@
+[Unit]
+Description=Discord MCP connector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/discord-mcp
+EnvironmentFile=/opt/discord-mcp/.env
+ExecStart=/usr/bin/node /opt/discord-mcp/dist/index.js
+Restart=always
+RestartSec=5
+# The gateway listener is this process. Restarting it reconnects to Discord.
+
+[Install]
+WantedBy=multi-user.target
