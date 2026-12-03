@@ -1,0 +1,25 @@
+export const TOOL_NAMES = [
+  "list_guilds",
+  "list_channels",
+  "list_threads",
+  "list_members",
+  "get_recent_messages",
+  "search_messages",
+  "get_activity_since",
+  "get_thread",
+  "send_message",
+  "reply_to_message",
+  "add_reaction",
+  "list_auto_reply_rules",
+  "upsert_auto_reply_rule",
+  "delete_auto_reply_rule",
+  "get_audit_log",
+  "participation_report",
+  "export_participation_report",
+  "backfill_history",
+  "get_invite_url",
+  "get_status",
+  "purge_guild_data",
+] as const;
+
+export type ToolName = (typeof TOOL_NAMES)[number];

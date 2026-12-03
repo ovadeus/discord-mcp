@@ -1,0 +1,42 @@
+{
+  "name": "discord-mcp",
+  "version": "1.0.0",
+  "description": "Open-source Discord connector (MCP server) for multi-server monitoring, replies, and participation reports.",
+  "main": "dist/index.js",
+  "bin": {
+    "discord-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "test": "node --import tsx --test tests/*.test.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "start:stdio": "MCP_TRANSPORT=stdio node dist/index.js",
+    "start:http": "MCP_TRANSPORT=http node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "verify": "node --import tsx scripts/verify-mcp.ts",
+    "invite": "node --import tsx scripts/invite-url.ts"
+  },
+  "keywords": [
+    "discord",
+    "mcp",
+    "discord.js"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "discord.js": "^14.28.1",
+    "pg": "^8.16.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.1",
+    "@types/pg": "^8.15.6",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
